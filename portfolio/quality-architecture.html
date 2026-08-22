@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quality Architecture · Mario Nguyen</title>
+  <meta name="description" content="Quality Architecture focus area — designing test landscapes, data flows, and toolchains so they stay maintainable as scope and team size grow.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M9 22 L14 10 L18 19 L21 13 L23 22' stroke='%235fd3b3' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-raised: #11161d;
+      --surface: #121821;
+      --border: rgba(230, 237, 243, 0.09);
+      --border-strong: rgba(230, 237, 243, 0.16);
+      --text: #e6edf3;
+      --muted: #8b98a5;
+      --faint: #5c6873;
+      --accent: #5fd3b3;
+      --accent-dim: rgba(95, 211, 179, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+
+    body {
+      background:
+        radial-gradient(1100px 480px at 50% -180px, rgba(95, 211, 179, 0.05), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 860px; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 2rem); }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(11, 15, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 58px;
+    }
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .brand:hover { text-decoration: none; }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .back-link:hover { text-decoration: none; border-color: var(--accent); background: var(--accent-dim); }
+
+    /* Article header */
+    .article-header { padding-block: clamp(3.2rem, 9vw, 5rem) clamp(2rem, 6vw, 3rem); }
+    .eyebrow {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.9rem;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .lede { margin-top: 1.2rem; max-width: 62ch; color: var(--muted); font-size: 1.02rem; }
+    .meta-row { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 0.16rem 0.6rem;
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    section.block { padding-block: clamp(1.9rem, 5vw, 2.6rem); border-top: 1px solid var(--border); }
+    .step-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+    h2 {
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin-bottom: 0.9rem;
+    }
+    section.block p { color: var(--muted); max-width: 70ch; }
+    section.block ul { list-style: none; max-width: 70ch; }
+    section.block li {
+      color: var(--muted);
+      padding-left: 1.15rem;
+      position: relative;
+      margin-top: 0.55rem;
+    }
+    section.block li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      user-select: none;
+    }
+    li b, p b { color: var(--text); font-weight: 550; }
+
+    /* Takeaways */
+    ol.takeaways { list-style: none; counter-reset: take; max-width: 70ch; }
+    ol.takeaways li {
+      counter-increment: take;
+      color: var(--muted);
+      padding-left: 2.4rem;
+      position: relative;
+      margin-top: 0.9rem;
+    }
+    ol.takeaways li::before {
+      content: "0" counter(take);
+      position: absolute;
+      left: 0;
+      top: 0.15em;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+    }
+
+    /* Related + footer CTA */
+    .related-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+    }
+    .btn {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.62rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn.primary { background: var(--accent-dim); border-color: transparent; color: var(--accent); }
+    .btn.primary:hover { background: rgba(95, 211, 179, 0.2); }
+
+    footer { border-top: 1px solid var(--border); padding-block: 2.4rem 3rem; }
+    footer .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--faint);
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html">mario<span>.</span>nguyen</a>
+      <nav aria-label="Portfolio navigation">
+        <a class="back-link" href="../index.html#focus">← Back to Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-header container">
+      <span class="eyebrow">Focus Area 04 · Quality Architecture</span>
+      <h1>Quality Architecture</h1>
+      <p class="lede">
+        Designing test landscapes, data flows, and toolchains so they stay
+        maintainable as scope and team size grow. This page describes the
+        recurring approach; the linked case studies show where it has been
+        applied.
+      </p>
+      <div class="meta-row">
+        <span class="tag">Focus Area</span>
+        <span class="tag">Problem → Structuring → Automation → Scaling → AI Support</span>
+      </div>
+    </div>
+
+    <section class="block container" id="problem">
+      <span class="step-label">01 · Problem</span>
+      <h2>Test landscapes grow historically</h2>
+      <p>
+        Test landscapes grow historically: tools accumulate, data paths are unclear,
+        knowledge concentrates in individuals. Concrete situations include a toolchain
+        that only one person understands, flaky results caused by environmental drift,
+        and reporting pipelines stitched together from one-off scripts.
+      </p>
+      <ul>
+        <li>Every project solves the same integration problems again.</li>
+        <li>Test environments differ silently, producing "works on my machine" results.</li>
+        <li>Nobody can say which tool covers which risk — or whether two tools
+            duplicate the same coverage.</li>
+        <li>Replacing one component breaks three undocumented dependencies.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="structuring">
+      <span class="step-label">02 · Structuring</span>
+      <h2>Landscape maps, layering, ownership</h2>
+      <ul>
+        <li>An explicit map of the quality landscape: which systems, which data
+            flows, who consumes what.</li>
+        <li>Layering and contracts: test logic separated from technical drivers,
+            results published through defined interfaces rather than ad-hoc exports.</li>
+        <li>Ownership rules: every component has a purpose, a maintainer,
+            and a documented interface.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="automation">
+      <span class="step-label">03 · Automation</span>
+      <h2>Pipelines as reviewed code</h2>
+      <ul>
+        <li>Environment provisioning automated (containerized, reproducible setups)
+            instead of hand-maintained installations.</li>
+        <li>Result aggregation automated through a single, versioned pipeline rather
+            than per-project shortcuts.</li>
+        <li>Pipeline definitions treated as code: reviewed, tested, and
+            change-tracked.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="scaling">
+      <span class="step-label">04 · Scaling</span>
+      <h2>Configuration instead of construction</h2>
+      <ul>
+        <li>Standardized building blocks make onboarding a new module or project a
+            configuration task, not a construction task.</li>
+        <li>Redundant tools are identified by comparing coverage maps — consolidation
+            becomes a data-driven decision.</li>
+        <li>Architecture decisions are recorded briefly (context, options, decision),
+            so future changes do not need archaeology.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="ai-support">
+      <span class="step-label">05 · AI Support</span>
+      <h2>Mapping support with verified findings</h2>
+      <ul>
+        <li>LLMs support analyzing existing configurations and scripts when mapping a
+            landscape ("what does this job actually do?"), with findings verified
+            against actual execution behavior.</li>
+        <li>AI assists in drafting documentation for components from their code and
+            logs — reviewed by the responsible maintainers.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="takeaways">
+      <span class="step-label">Reusable Takeaways</span>
+      <h2>What remains reusable</h2>
+      <ol class="takeaways">
+        <li>A landscape-mapping method (systems, flows, consumers, risks).</li>
+        <li>Layering principles for test automation that decouple intent from
+            implementation.</li>
+        <li>Lightweight decision records as institutional memory.</li>
+      </ol>
+    </section>
+
+    <section class="block container">
+      <span class="step-label">Related Case Studies</span>
+      <div class="related-grid">
+        <a class="btn" href="../case-studies/knowledge-architecture.html">Knowledge Architecture →</a>
+        <a class="btn" href="../case-studies/test-automation-platform.html">Test Automation Platform →</a>
+      </div>
+    </section>
+
+    <section class="block container" style="padding-bottom: clamp(3rem, 8vw, 4.75rem);">
+      <div class="related-grid">
+        <a class="btn primary" href="../index.html#focus">← Back to Portfolio</a>
+        <a class="btn" href="../index.html#future">Future Direction →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>© 2026 Mario Nguyen</span>
+      <span><a href="../index.html">Portfolio</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#problem">Back to top ↑</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

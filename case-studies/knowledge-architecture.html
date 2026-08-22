@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Study: Knowledge Architecture · Mario Nguyen</title>
+  <meta name="description" content="Case study: knowledge architecture — a schema-driven, machine-readable knowledge base with automated consistency checks and grounded AI retrieval.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M9 22 L14 10 L18 19 L21 13 L23 22' stroke='%235fd3b3' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-raised: #11161d;
+      --surface: #121821;
+      --border: rgba(230, 237, 243, 0.09);
+      --border-strong: rgba(230, 237, 243, 0.16);
+      --text: #e6edf3;
+      --muted: #8b98a5;
+      --faint: #5c6873;
+      --accent: #5fd3b3;
+      --accent-dim: rgba(95, 211, 179, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+
+    body {
+      background:
+        radial-gradient(1100px 480px at 50% -180px, rgba(95, 211, 179, 0.05), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 860px; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 2rem); }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(11, 15, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 58px;
+    }
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .brand:hover { text-decoration: none; }
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .back-link:hover { text-decoration: none; border-color: var(--accent); background: var(--accent-dim); }
+
+    /* Article header */
+    .article-header { padding-block: clamp(3.2rem, 9vw, 5rem) clamp(2rem, 6vw, 3rem); }
+    .eyebrow {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.9rem;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .lede { margin-top: 1.2rem; max-width: 62ch; color: var(--muted); font-size: 1.02rem; }
+    .meta-row { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 0.16rem 0.6rem;
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    section.block { padding-block: clamp(1.9rem, 5vw, 2.6rem); border-top: 1px solid var(--border); }
+    .step-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+    h2 {
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin-bottom: 0.9rem;
+    }
+    section.block p { color: var(--muted); max-width: 70ch; }
+    section.block ul { list-style: none; max-width: 70ch; }
+    section.block li {
+      color: var(--muted);
+      padding-left: 1.15rem;
+      position: relative;
+      margin-top: 0.55rem;
+    }
+    section.block li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      user-select: none;
+    }
+    li b, p b { color: var(--text); font-weight: 550; }
+
+    /* Takeaways */
+    ol.takeaways { list-style: none; counter-reset: take; max-width: 70ch; }
+    ol.takeaways li {
+      counter-increment: take;
+      color: var(--muted);
+      padding-left: 2.4rem;
+      position: relative;
+      margin-top: 0.9rem;
+    }
+    ol.takeaways li::before {
+      content: "0" counter(take);
+      position: absolute;
+      left: 0;
+      top: 0.15em;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+    }
+
+    /* Related + footer CTA */
+    .related-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+    }
+    .btn {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.62rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn.primary { background: var(--accent-dim); border-color: transparent; color: var(--accent); }
+    .btn.primary:hover { background: rgba(95, 211, 179, 0.2); }
+
+    footer { border-top: 1px solid var(--border); padding-block: 2.4rem 3rem; }
+    footer .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--faint);
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html">mario<span>.</span>nguyen</a>
+      <nav aria-label="Portfolio navigation">
+        <a class="back-link" href="../index.html#cases">← Back to Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-header container">
+      <span class="eyebrow">Case Study · Quality Engineering</span>
+      <h1>Knowledge Architecture</h1>
+      <p class="lede">
+        A QA organization where critical testing knowledge — risk assessments, domain
+        rules, test design rationales — lived in documents, spreadsheets, and the
+        minds of a few experienced people. The implemented solution: a schema-driven,
+        machine-readable knowledge base that made knowledge queryable, reviewable,
+        and consumable by tooling. Details are generalized and anonymized; no
+        confidential information is included.
+      </p>
+      <div class="meta-row">
+        <span class="tag">Case Study</span>
+        <span class="tag"><a href="../portfolio/quality-engineering.html">Quality Engineering</a></span>
+        <span class="tag"><a href="../portfolio/quality-architecture.html">Quality Architecture</a></span>
+      </div>
+    </div>
+
+    <section class="block container" id="problem">
+      <span class="step-label">01 · Problem</span>
+      <h2>Knowledge locked in documents and heads</h2>
+      <ul>
+        <li>The same domain questions were answered differently by different people.</li>
+        <li>Test rationale ("why do we test this?") was undocumented, so coverage
+            decisions could not be reviewed or challenged.</li>
+        <li>Onboarding relied heavily on shadowing experienced colleagues because
+            knowledge was not queryable.</li>
+        <li>Nothing about the knowledge was machine-readable, so consistency checks
+            and automation were impossible.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="structuring">
+      <span class="step-label">02 · Structuring</span>
+      <h2>A validated, versioned knowledge schema</h2>
+      <ul>
+        <li>Domain concepts and their relationships (entities, rules, constraints).</li>
+        <li>Risks linked to the features they concern.</li>
+        <li>Test cases linked to the risks they mitigate and the requirements they verify.</li>
+        <li>Every entry carries provenance: who defined it, when, based on what.</li>
+      </ul>
+      <p style="margin-top: 0.9rem;">
+        The schema is versioned and validated — knowledge becomes data with
+        contracts, not prose with opinions.
+      </p>
+    </section>
+
+    <section class="block container" id="automation">
+      <span class="step-label">03 · Automation</span>
+      <h2>Consistency checks and generated artifacts</h2>
+      <ul>
+        <li>Validation scripts check structural consistency automatically: orphaned
+            tests without risk linkage, rules that contradict each other, references
+            to retired features.</li>
+        <li>Artifacts are generated from the model: test-design skeletons, coverage
+            matrices, review checklists — always consistent with the current state.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="scaling">
+      <span class="step-label">04 · Scaling</span>
+      <h2>Filling instances instead of redesigning structures</h2>
+      <ul>
+        <li>The schema generalizes across domains: adapting it to a new project means
+            filling instances, not redesigning structures.</li>
+        <li>Because entries are machine-readable, other tooling (reporting, test
+            management integration) consumes them directly without manual transfer.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="ai-support">
+      <span class="step-label">05 · AI Support</span>
+      <h2>Grounded retrieval and drafted diffs under approval</h2>
+      <ul>
+        <li>An LLM answers questions grounded in the structured knowledge base
+            (retrieval over validated content), giving new team members an on-demand
+            explainer instead of interrupting senior staff.</li>
+        <li>AI drafts proposed updates (new rule candidates, changed relationships)
+            as diffs against the schema; humans approve or reject every change.</li>
+        <li>Generated artifacts inherit validation: nothing enters the knowledge base
+            without passing the same automated checks as human-written entries.</li>
+      </ul>
+    </section>
+
+    <section class="block container" id="takeaways">
+      <span class="step-label">Reusable Takeaways</span>
+      <h2>What transfers to other contexts</h2>
+      <ol class="takeaways">
+        <li><b>Schema before storage.</b> A validated, versioned schema turns knowledge
+            into infrastructure.</li>
+        <li><b>Provenance builds trust.</b> Entries without origin cannot be maintained.</li>
+        <li><b>AI on top of structure, not instead of it.</b> Grounded retrieval and
+            drafted diffs amplify a clean model; ungrounded generation would erode it.</li>
+      </ol>
+    </section>
+
+    <section class="block container">
+      <span class="step-label">Related Focus Areas</span>
+      <div class="related-grid">
+        <a class="btn" href="../portfolio/quality-engineering.html">Focus Area: Quality Engineering →</a>
+        <a class="btn" href="../portfolio/quality-architecture.html">Focus Area: Quality Architecture →</a>
+      </div>
+    </section>
+
+    <section class="block container" style="padding-bottom: clamp(3rem, 8vw, 4.75rem);">
+      <div class="related-grid">
+        <a class="btn primary" href="../index.html#cases">← Back to Portfolio</a>
+        <a class="btn" href="ai-quality-evaluation.html">Next case study →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>© 2026 Mario Nguyen</span>
+      <span><a href="../index.html">Portfolio</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#problem">Back to top ↑</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

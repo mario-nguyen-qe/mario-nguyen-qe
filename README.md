@@ -77,16 +77,44 @@ My research interest lies in Software Engineering and AI Quality Assurance, in p
 | Area | Technologies |
 | --- | --- |
 | Languages & Data | Python, JSON, HTML/CSS/JavaScript |
-| Test Automation | Playwright |
+| Test Automation | Cypress · Playwright |
 | APIs & Integration | REST APIs, Authentication, Databases |
 | Web & Services | Flask/Web |
 | Infrastructure & Workflow | Git/GitLab, CI/CD, Docker, Linux |
 | AI Integration | AI/LLM integration |
 | Methods | Quality Engineering |
 
+Cypress is an established part of the test automation stack; Playwright represents
+an additional, evolving direction for modern browser automation.
+
 ---
 
 ## Portfolio
+
+A compact technical portfolio is available as a static page: [index.html](./index.html).
+It is designed to be served via GitHub Pages once Pages is enabled for this
+repository; until then it can be opened directly from the repository.
+
+**Focus areas** (detailed pages):
+
+- [Quality Engineering](portfolio/quality-engineering.html)
+- [AI Quality Assurance](portfolio/ai-quality-assurance.html)
+- [Process Automation](portfolio/process-automation.html)
+- [Quality Architecture](portfolio/quality-architecture.html)
+
+**Case studies** (generalized, anonymized):
+
+- [Reporting Automation](case-studies/reporting-automation.html)
+- [Test Automation Platform](case-studies/test-automation-platform.html)
+- [Knowledge Architecture](case-studies/knowledge-architecture.html)
+- [AI Quality Evaluation](case-studies/ai-quality-evaluation.html)
+
+The corresponding markdown files in [`portfolio/`](portfolio/) and
+[`case-studies/`](case-studies/) remain the plain-text documentation sources
+behind these pages.
+
+All content follows a recurring engineering pattern:
+Problem → Structuring → Automation → Scaling → AI Support.
 
 Selected implementations and experiments are available in the public repositories
 of this profile. They represent generalized versions of solutions developed in

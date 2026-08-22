@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mario Nguyen · Senior Consultant QA</title>
+  <meta name="description" content="Technical portfolio of Mario Nguyen, Senior Consultant QA — Quality Engineering, AI Quality Assurance, Test & Process Automation, Quality Architecture. How concrete QA problems become reusable technical solutions.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M9 22 L14 10 L18 19 L21 13 L23 22' stroke='%235fd3b3' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-raised: #11161d;
+      --surface: #121821;
+      --border: rgba(230, 237, 243, 0.09);
+      --border-strong: rgba(230, 237, 243, 0.16);
+      --text: #e6edf3;
+      --muted: #8b98a5;
+      --faint: #5c6873;
+      --accent: #5fd3b3;
+      --accent-dim: rgba(95, 211, 179, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+
+    body {
+      background:
+        radial-gradient(1100px 480px at 50% -180px, rgba(95, 211, 179, 0.05), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin-inline: auto;
+      padding-inline: clamp(1.1rem, 4vw, 2rem);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(11, 15, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 58px;
+    }
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .brand:hover { text-decoration: none; }
+    nav ul {
+      display: flex;
+      gap: clamp(0.9rem, 3vw, 1.8rem);
+      list-style: none;
+    }
+    nav a {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    nav a:hover { color: var(--text); text-decoration: none; }
+    @media (max-width: 560px) {
+      nav li:nth-child(1), nav li:nth-child(2) { display: none; }
+    }
+
+    /* ---------- Shared section scaffolding ---------- */
+    section { padding-block: clamp(3rem, 8vw, 4.75rem); }
+    section + section { border-top: 1px solid var(--border); }
+
+    .eyebrow {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.9rem;
+    }
+    h2 {
+      font-size: clamp(1.35rem, 3vw, 1.7rem);
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+    }
+    .section-intro {
+      color: var(--muted);
+      max-width: 62ch;
+      margin-bottom: 2.4rem;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero { padding-block: clamp(4.5rem, 12vw, 7.5rem); border-top: none; }
+    .hero h1 {
+      font-size: clamp(2.1rem, 6vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+    }
+    .hero .role-line {
+      margin-top: 0.9rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.78rem, 2vw, 0.88rem);
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .hero .role-line b { color: var(--text); font-weight: 500; }
+    .hero p.lede {
+      margin-top: 1.5rem;
+      max-width: 60ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+    .hero-actions {
+      margin-top: 2.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+    .btn {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.62rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent-dim);
+      border-color: transparent;
+      color: var(--accent);
+    }
+    .btn.primary:hover { background: rgba(95, 211, 179, 0.2); }
+
+    /* ---------- Pattern flow ---------- */
+    .pattern {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      counter-reset: step;
+    }
+    .step {
+      counter-increment: step;
+      flex: 1 1 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.05rem 1rem 1.15rem;
+      position: relative;
+    }
+    .step::before {
+      content: "0" counter(step);
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+    .step h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .step p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .flow-arrow {
+      align-self: center;
+      flex: 0 0 auto;
+      width: 2rem;
+      text-align: center;
+      color: var(--faint);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      user-select: none;
+    }
+    @media (max-width: 800px) {
+      .pattern { flex-direction: column; gap: 0; }
+      .step { margin-bottom: 0; }
+      .flow-arrow {
+        width: auto;
+        padding-block: 0.45rem;
+        transform: rotate(90deg);
+      }
+    }
+    .pattern-note {
+      margin-top: 1.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--faint);
+    }
+    .pattern-note em { font-style: normal; color: var(--muted); }
+
+    /* ---------- Focus area cards ---------- */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 700px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+    .area-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.3rem 1.25rem 1.35rem;
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .area-card:hover {
+      text-decoration: none;
+      border-color: rgba(95, 211, 179, 0.45);
+      transform: translateY(-2px);
+    }
+    .area-card h3 { font-size: 1.02rem; font-weight: 600; }
+    .area-card p { font-size: 0.86rem; color: var(--muted); flex-grow: 1; }
+    .area-card .go {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    /* ---------- Case studies ---------- */
+    .case-list { display: flex; flex-direction: column; }
+    .case-entry {
+      padding-block: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .case-list > .case-entry:first-child { border-top: none; padding-top: 0.25rem; }
+    .case-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .case-head h3 { font-size: 1.05rem; font-weight: 600; }
+    .case-head h3 a { color: var(--text); }
+    .case-head h3 a:hover { color: var(--accent); text-decoration: none; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 0.16rem 0.6rem;
+      white-space: nowrap;
+    }
+    .case-summary { color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
+    .case-summary strong { color: var(--text); font-weight: 550; }
+    .case-cta {
+      display: inline-block;
+      margin-top: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.42rem 0.9rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .case-cta:hover { text-decoration: none; border-color: var(--accent); background: var(--accent-dim); }
+
+    /* ---------- Future direction ---------- */
+    .status-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(95, 211, 179, 0.35);
+      border-radius: 99px;
+      padding: 0.16rem 0.7rem;
+      margin-bottom: 1.1rem;
+      white-space: nowrap;
+    }
+    .future-quote {
+      max-width: 68ch;
+      color: var(--muted);
+      border-left: 2px solid rgba(95, 211, 179, 0.4);
+      padding-left: 1.1rem;
+      margin-bottom: 2rem;
+    }
+    .building-blocks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 700px) {
+      .building-blocks { grid-template-columns: 1fr; }
+    }
+    .block-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.15rem 1.25rem;
+    }
+    .block-card h3 {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+    .block-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+
+    /* ---------- Technology table ---------- */
+    .tech-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .tech-table th, .tech-table td {
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+    }
+    .tech-table th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      background: var(--bg-raised);
+    }
+    .tech-table td { color: var(--muted); }
+    .tech-table td:first-child {
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .table-scroll { overflow-x: auto; }
+    .stack-note {
+      margin-top: 1.4rem;
+      font-size: 0.84rem;
+      color: var(--faint);
+      max-width: 64ch;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-block: 2.4rem 3rem;
+    }
+    footer .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--faint);
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="#top">mario<span>.</span>nguyen</a>
+      <nav aria-label="Main navigation">
+        <ul>
+          <li><a href="#approach">Approach</a></li>
+          <li><a href="#focus">Focus Areas</a></li>
+          <li><a href="#cases">Case Studies</a></li>
+          <li><a href="#future">Future Direction</a></li>
+          <li><a href="#stack">Technology</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ Hero ============ -->
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Senior Consultant QA</span>
+        <h1>Quality problems,<br>engineered into solutions.</h1>
+        <p class="role-line">
+          Quality Engineering&nbsp;&nbsp;·&nbsp;&nbsp;<b>AI Quality Assurance</b>&nbsp;&nbsp;·&nbsp;&nbsp;Test &amp; Process Automation&nbsp;&nbsp;·&nbsp;&nbsp;Quality Architecture
+        </p>
+        <p class="lede">
+          This portfolio documents how concrete quality and process problems are
+          transformed into reusable technical solutions — structured, automated,
+          scaled, and supported by AI only where its contribution can be validated.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#approach">Read the approach ↓</a>
+          <a class="btn" href="#cases">View case studies ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Approach / pattern ============ -->
+    <section id="approach">
+      <div class="container">
+        <span class="eyebrow">01 · Engineering Approach</span>
+        <h2>A recurring pattern behind every solution</h2>
+        <p class="section-intro">
+          The work in this portfolio is not organized around tools. Each case
+          follows the same engineering pattern: start from a concrete QA
+          problem, give it structure, automate what is mechanical, scale what
+          proves itself, and add AI support only where it can be validated.
+        </p>
+
+        <div class="pattern">
+          <div class="step">
+            <h3>Problem</h3>
+            <p>A concrete, recurring quality pain point — observed, not assumed.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <h3>Structuring</h3>
+            <p>Models, schemas, and contracts that make the problem tractable.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <h3>Automation</h3>
+            <p>Mechanical steps become repeatable, scripted executions.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <h3>Scaling</h3>
+            <p>The solution generalizes beyond its original context.</p>
+          </div>
+          <div class="flow-arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <h3>AI Support</h3>
+            <p>LLM assistance on top of structure — always paired with verification.</p>
+          </div>
+        </div>
+
+        <p class="pattern-note">
+          ↺&nbsp; <em>Feedback loop:</em> insights from running solutions feed
+          back into problem definition — the pattern is iterative, not linear.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ Focus areas ============ -->
+    <section id="focus">
+      <div class="container">
+        <span class="eyebrow">02 · Focus Areas</span>
+        <h2>Four disciplines, one method</h2>
+        <p class="section-intro">
+          Each focus area applies the same pattern to a different part of the
+          quality landscape. Each card opens a dedicated page with the full
+          breakdown.
+        </p>
+
+        <div class="card-grid">
+          <a class="area-card" href="portfolio/quality-engineering.html">
+            <h3>Quality Engineering</h3>
+            <p>
+              Systematic design of testing activities across the lifecycle:
+              risk-based priorities, explicit traceability from requirement to
+              test to result.
+            </p>
+            <span class="go">Explore Quality Engineering →</span>
+          </a>
+
+          <a class="area-card" href="portfolio/ai-quality-assurance.html">
+            <h3>AI Quality Assurance</h3>
+            <p>
+              Reproducible evaluation of generative components: robustness,
+              structural conformance, and rubric-based scoring instead of anecdote.
+            </p>
+            <span class="go">Explore AI Quality Assurance →</span>
+          </a>
+
+          <a class="area-card" href="portfolio/process-automation.html">
+            <h3>Test &amp; Process Automation</h3>
+            <p>
+              Automating repetitive routines around testing — data preparation,
+              reporting, environment handling — with defined interfaces.
+            </p>
+            <span class="go">Explore Process Automation →</span>
+          </a>
+
+          <a class="area-card" href="portfolio/quality-architecture.html">
+            <h3>Quality Architecture</h3>
+            <p>
+              Structuring test landscapes, data flows, and toolchains so they
+              stay maintainable as scope and team size grow.
+            </p>
+            <span class="go">Explore Quality Architecture →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Case studies ============ -->
+    <section id="cases">
+      <div class="container">
+        <span class="eyebrow">03 · Case Studies</span>
+        <h2>From problem to reusable solution</h2>
+        <p class="section-intro">
+          Generalized write-ups of real problem classes. All cases are
+          anonymized and free of confidential details — the patterns, not the
+          contexts, are the content.
+        </p>
+
+        <div class="case-list">
+          <article class="case-entry">
+            <div class="case-head">
+              <h3><a href="case-studies/reporting-automation.html">Reporting Automation</a></h3>
+              <span class="tag">Process Automation</span>
+            </div>
+            <p class="case-summary">
+              <strong>Problem:</strong> status reports were assembled manually for every reporting cycle, arrived outdated, and the numbers differed depending on who compiled them.
+              <strong>Solution:</strong> a shared result model plus an automated pipeline that generates all report variants from one dataset — with AI drafting the narrative layer against validated facts.
+            </p>
+            <a class="case-cta" href="case-studies/reporting-automation.html">View Case Study →</a>
+          </article>
+
+          <article class="case-entry">
+            <div class="case-head">
+              <h3><a href="case-studies/test-automation-platform.html">Test Automation Platform</a></h3>
+              <span class="tag">Quality Architecture</span>
+            </div>
+            <p class="case-summary">
+              <strong>Problem:</strong> a flaky UI suite that mixed intent, navigation, and selectors, runnable reliably on one machine only.
+              <strong>Solution:</strong> layered architecture, containerized execution, CI integration with staged gates — plus AI-assisted authoring and failure triage verified against artifacts.
+            </p>
+            <a class="case-cta" href="case-studies/test-automation-platform.html">View Case Study →</a>
+          </article>
+
+          <article class="case-entry">
+            <div class="case-head">
+              <h3><a href="case-studies/knowledge-architecture.html">Knowledge Architecture</a></h3>
+              <span class="tag">Quality Engineering</span>
+            </div>
+            <p class="case-summary">
+              <strong>Problem:</strong> critical QA knowledge lived in documents and individual heads — unqueryable, unreviewable, unusable for tooling.
+              <strong>Solution:</strong> a schema-driven, machine-readable knowledge base with automated consistency checks, grounded AI retrieval, and human-approved change proposals.
+            </p>
+            <a class="case-cta" href="case-studies/knowledge-architecture.html">View Case Study →</a>
+          </article>
+
+          <article class="case-entry">
+            <div class="case-head">
+              <h3><a href="case-studies/ai-quality-evaluation.html">AI Quality Evaluation</a></h3>
+              <span class="tag">AI Quality Assurance</span>
+            </div>
+            <p class="case-summary">
+              <strong>Problem:</strong> an integrated LLM component with unmeasured quality — changes shipped on optimism, failures surfaced downstream.
+              <strong>Solution:</strong> explicit quality attributes, curated datasets, encoded rubrics, and a reproducible evaluation pipeline with calibrated LLM-as-a-judge support.
+            </p>
+            <a class="case-cta" href="case-studies/ai-quality-evaluation.html">View Case Study →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Future direction ============ -->
+    <section id="future">
+      <div class="container">
+        <span class="eyebrow">04 · Future Direction</span>
+        <h2>Automation Platform Direction</h2>
+        <span class="status-pill">Concept / evolving direction</span>
+        <p class="section-intro">
+          A direction currently being explored conceptually — not a finished
+          product.
+        </p>
+
+        <p class="future-quote">
+          An automation-platform direction being explored: combining readable,
+          keyword-driven test composition with modern browser automation to lower
+          technical entry barriers while keeping automation reusable and
+          maintainable. The concept is deliberately kept at this level here.
+        </p>
+
+        <div class="building-blocks">
+          <div class="block-card">
+            <h3>Playwright</h3>
+            <p>Modern browser automation under evaluation.</p>
+          </div>
+          <div class="block-card">
+            <h3>Robot Framework</h3>
+            <p>Readable, keyword-driven test composition.</p>
+          </div>
+          <div class="block-card">
+            <h3>Platform approach</h3>
+            <p>A concept under exploration: shared conventions and reusable building blocks instead of isolated scripts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Technology & methods ============ -->
+    <section id="stack">
+      <div class="container">
+        <span class="eyebrow">05 · Technology &amp; Methods</span>
+        <h2>Instruments, not identity</h2>
+        <p class="section-intro">
+          Tools are chosen per problem and deliberately kept replaceable.
+          The pattern above is the constant; this table is just its current
+          inventory.
+        </p>
+
+        <div class="table-scroll">
+          <table class="tech-table">
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Technologies</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Languages &amp; Data</td>
+                <td>Python, JSON, HTML/CSS/JavaScript</td>
+              </tr>
+              <tr>
+                <td>Test Automation</td>
+                <td>Cypress (hands-on experience) · Playwright (under exploration)</td>
+              </tr>
+              <tr>
+                <td>APIs &amp; Integration</td>
+                <td>REST APIs, Authentication, Databases</td>
+              </tr>
+              <tr>
+                <td>Web &amp; Services</td>
+                <td>Flask / Web</td>
+              </tr>
+              <tr>
+                <td>Workflow</td>
+                <td>Git/GitLab, CI/CD, Docker, Linux</td>
+              </tr>
+              <tr>
+                <td>AI Integration</td>
+                <td>LLM integration, evaluation pipelines</td>
+              </tr>
+              <tr>
+                <td>Methods</td>
+                <td>Risk-based test design, traceability, evaluation rubrics</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="stack-note">
+          Cypress reflects earlier hands-on test-automation experience; Playwright —
+          alongside Robot Framework — is part of an automation-platform direction
+          currently being explored conceptually. Every solution described in this
+          portfolio is documented as a generalized pattern — no client contexts,
+          internal systems, or confidential details.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>© 2026 Mario Nguyen</span>
+      <span><a href="#top">Back to top ↑</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
