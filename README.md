@@ -4,6 +4,12 @@
 
 ---
 
+## Portfolio
+
+Portfolio Website: <https://mario-nguyen-qe.github.io/mario-nguyen-qe/>
+
+---
+
 ## About
 
 I am a Senior Consultant for Quality Assurance with a focus on Quality Engineering,
